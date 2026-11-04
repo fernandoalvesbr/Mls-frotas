@@ -28,6 +28,13 @@ function salvarDados($arquivo, $dados) {
     file_put_contents($arquivo, json_encode(array_values($dados), JSON_PRETTY_PRINT));
 }
 
+function calcularProximaRevisao($veiculo) {
+    $intervalo = 10000;
+    $ultimaRevisao = isset($veiculo['km_revisao']) ? max(0, (int)$veiculo['km_revisao']) : 0;
+    // Soma um intervalo à última revisão e arredonda para o próximo marco de 10.000 km.
+    return (int)(ceil(($ultimaRevisao + $intervalo) / $intervalo) * $intervalo);
+}
+
 function lerConfigEmail() {
     $padrao = array(
         'envio_email_revisao' => '0',
@@ -329,7 +336,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao'])) {
                     if (isset($v['ativo']) && $v['ativo'] == 0) continue;
                     $placaRev = strtoupper(trim($v['placa']));
                     $kmAtualRev = isset($kmAtualParaRevisao[$placaRev]) ? $kmAtualParaRevisao[$placaRev] : (isset($v['km_inicial']) ? (int)$v['km_inicial'] : 0);
-                    $proximaRev = max(10000, ceil($kmAtualRev / 10000) * 10000);
+                    $proximaRev = calcularProximaRevisao($v);
                     $faltaRev = $proximaRev - $kmAtualRev;
                     if ($faltaRev >= 0 && $faltaRev <= 200) {
                         $configEmail['revisoes_feitas'][$placaRev . '_' . $proximaRev] = date('Y-m-d H:i:s');
@@ -1084,7 +1091,7 @@ foreach ($veiculos as $v) {
     if (isset($v['ativo']) && $v['ativo'] == 0) continue;
     $placaAlerta = strtoupper(trim($v['placa']));
     $kmAtualAlerta = isset($km_atual_veiculos[$placaAlerta]) ? $km_atual_veiculos[$placaAlerta] : (isset($v['km_inicial']) ? (int)$v['km_inicial'] : 0);
-    $proximaRevisaoAlerta = max(10000, ceil($kmAtualAlerta / 10000) * 10000);
+    $proximaRevisaoAlerta = calcularProximaRevisao($v);
     $faltaAlerta = $proximaRevisaoAlerta - $kmAtualAlerta;
     $chaveRevisaoFeita = $placaAlerta . '_' . $proximaRevisaoAlerta;
     if ($faltaAlerta >= 0 && $faltaAlerta <= 200 && empty($configEmail['revisoes_feitas'][$chaveRevisaoFeita])) {
@@ -1653,16 +1660,17 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                                         <?php foreach ($veiculos as $v): 
                                             if (isset($v['ativo']) && $v['ativo'] == 0) continue; 
                                             
-                                            $limite_revisao = 10000;
+                                            $ultima_revisao = isset($v['km_revisao']) ? max(0, (int)$v['km_revisao']) : 0;
                                             $km_atual = isset($km_atual_veiculos[strtoupper(trim($v['placa']))]) ? $km_atual_veiculos[strtoupper(trim($v['placa']))] : (isset($v['km_inicial']) ? $v['km_inicial'] : 0);
-                                            $proxima_revisao = max($limite_revisao, ceil($km_atual / $limite_revisao) * $limite_revisao);
+                                            $proxima_revisao = calcularProximaRevisao($v);
                                             $falta = $proxima_revisao - $km_atual;
-                                            $km_desde_ciclo = $limite_revisao - $falta;
-                                            $percentagem = ($km_desde_ciclo / $limite_revisao) * 100;
+                                            $km_desde_ciclo = $km_atual - $ultima_revisao;
+                                            $percentagem = ($km_desde_ciclo / ($proxima_revisao - $ultima_revisao)) * 100;
                                             if ($percentagem < 0) $percentagem = 0; if ($percentagem > 100) $percentagem = 100;
                                             
                                             $status_class = "bg-success"; $status_text = "OK"; $barra_class = "bg-success";
-                                            if ($falta == 0) { $status_class = "bg-danger"; $status_text = "No limite"; $barra_class = "bg-danger"; }
+                                            if ($falta < 0) { $status_class = "bg-danger"; $status_text = "Vencida (" . number_format(abs($falta), 0, '', '.') . " km)"; $barra_class = "bg-danger"; }
+                                            elseif ($falta == 0) { $status_class = "bg-danger"; $status_text = "No limite"; $barra_class = "bg-danger"; }
                                             elseif ($falta <= 1000) { $status_class = "bg-warning text-dark"; $status_text = "Atenção ($falta km)"; $barra_class = "bg-warning"; }
                                         ?>
                                         <tr data-bs-toggle="tooltip" data-bs-placement="top" title="<?php echo getTooltipAuditoria($v); ?>">
