@@ -537,6 +537,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao'])) {
             $novo = array(
                 'id' => $id, 'data' => $_POST['data'], 'condutor' => trim($_POST['condutor']), 'placa' => $_POST['placa'],
                 'setor' => trim($_POST['setor']), 'tipo_setor' => $_POST['tipo_setor'], 'rota' => trim($_POST['rota']), 'km_retirada' => (int)$_POST['km_retirada'], 'km_entrega' => (int)$_POST['km_entrega'],
+                'data_devolucao' => !empty($_POST['data_devolucao']) ? $_POST['data_devolucao'] : $_POST['data'],
                 'hora_retirada' => $_POST['hora_retirada'], 'hora_entrega' => $_POST['hora_entrega'], 'fotos_retirada' => $fotosRetiradaAtuais, 'fotos_entrega' => $fotosEntregaAtuais,
                 'criado_por' => $criado_por, 'editado_por' => $editado_por
             );
@@ -982,12 +983,12 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv' && in_array($tab_ativa, 
             fputcsv($output, array(date('d/m/Y', strtotime($linha['data'])), $linha['condutor'], $linha['rota'], $linha['placa'], $linha['km_inicial'], $linha['km_final'], ($linha['km_final'] - $linha['km_inicial'])), ';');
         }
     } elseif ($tab_ativa === 'emprestimos') {
-        fputcsv($output, array('Data', 'Hora Retirada', 'Hora Devolucao', 'Condutor', 'Placa', 'Setor', 'Tipo Setor', 'Rota', 'KM Retirada', 'KM Entrega', 'Total KM'), ';');
+        fputcsv($output, array('Data', 'Hora Retirada', 'Data Devolucao', 'Hora Devolucao', 'Condutor', 'Placa', 'Setor', 'Tipo Setor', 'Rota', 'KM Retirada', 'KM Entrega', 'Total KM'), ';');
         foreach ($emprestimos_filtrados as $linha) {
             $km_total = ((int)$linha['km_entrega'] > (int)$linha['km_retirada']) ? ((int)$linha['km_entrega'] - (int)$linha['km_retirada']) : 0;
             $hora_retirada_csv = isset($linha['hora_retirada']) ? $linha['hora_retirada'] : (isset($linha['hora']) ? $linha['hora'] : '');
             $hora_entrega_csv = isset($linha['hora_entrega']) ? $linha['hora_entrega'] : '';
-            fputcsv($output, array(date('d/m/Y', strtotime($linha['data'])), $hora_retirada_csv, $hora_entrega_csv, $linha['condutor'], $linha['placa'], $linha['setor'], isset($linha['tipo_setor']) ? $linha['tipo_setor'] : '', isset($linha['rota']) ? $linha['rota'] : '', $linha['km_retirada'], $linha['km_entrega'], $km_total), ';');
+            fputcsv($output, array(date('d/m/Y', strtotime($linha['data'])), $hora_retirada_csv, !empty($linha['data_devolucao']) ? date('d/m/Y', strtotime($linha['data_devolucao'])) : '', $hora_entrega_csv, $linha['condutor'], $linha['placa'], $linha['setor'], isset($linha['tipo_setor']) ? $linha['tipo_setor'] : '', isset($linha['rota']) ? $linha['rota'] : '', $linha['km_retirada'], $linha['km_entrega'], $km_total), ';');
         }
     } fclose($output); exit;
 }
@@ -2371,8 +2372,9 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                             <form method="POST" enctype="multipart/form-data">
                                 <input type="hidden" name="acao" value="salvar_emprestimo">
                                 <input type="hidden" name="emprestimo_id" value="<?php echo $emprestimo_edit ? $emprestimo_edit['id'] : ''; ?>">
-                                <div class="mb-2"><label>Data</label><input type="date" name="data" class="form-control" required value="<?php echo $emprestimo_edit ? $emprestimo_edit['data'] : date('Y-m-d'); ?>"></div>
-                                <div class="mb-2"><label>Hora da Retirada</label><input type="time" name="hora_retirada" class="form-control" required value="<?php echo $emprestimo_edit && isset($emprestimo_edit['hora_retirada']) ? $emprestimo_edit['hora_retirada'] : ($emprestimo_edit && isset($emprestimo_edit['hora']) ? $emprestimo_edit['hora'] : date('H:i')); ?>"></div>
+                                <div class="mb-2"><label for="data_emprestimo">Data do Empréstimo</label><input type="date" name="data" id="data_emprestimo" class="form-control" required value="<?php echo $emprestimo_edit ? $emprestimo_edit['data'] : ''; ?>"></div>
+                                <div class="mb-2"><label>Hora da Retirada</label><input type="time" name="hora_retirada" class="form-control" required value="<?php echo $emprestimo_edit && isset($emprestimo_edit['hora_retirada']) ? $emprestimo_edit['hora_retirada'] : ($emprestimo_edit && isset($emprestimo_edit['hora']) ? $emprestimo_edit['hora'] : ''); ?>"></div>
+                                <div class="mb-2"><label for="data_devolucao_emprestimo">Data da Devolução</label><input type="date" name="data_devolucao" id="data_devolucao_emprestimo" class="form-control" required value="<?php echo htmlspecialchars($emprestimo_edit ? (!empty($emprestimo_edit['data_devolucao']) ? $emprestimo_edit['data_devolucao'] : $emprestimo_edit['data']) : ''); ?>"></div>
                                 <div class="mb-2"><label>Hora da Devolução</label><input type="time" name="hora_entrega" class="form-control" value="<?php echo $emprestimo_edit && isset($emprestimo_edit['hora_entrega']) ? $emprestimo_edit['hora_entrega'] : ''; ?>"></div>
                                 <div class="mb-2"><label>Setor</label><input type="text" name="setor" class="form-control" value="<?php echo $emprestimo_edit && isset($emprestimo_edit['setor']) ? htmlspecialchars($emprestimo_edit['setor']) : ''; ?>" required></div>
                                 <div class="mb-2"><label>Rota</label><input type="text" name="rota" class="form-control" value="<?php echo $emprestimo_edit && isset($emprestimo_edit['rota']) ? htmlspecialchars($emprestimo_edit['rota']) : ''; ?>"></div>
@@ -2428,7 +2430,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                                     <thead class="table-dark">
                                         <tr>
                                             <th><a href="<?php echo urlOrdenacao('data', $sort_col, $sort_dir, 'emprestimos'); ?>" class="text-white text-decoration-none">Data <?php echo $sort_col == 'data' ? ($sort_dir == 'asc' ? '↑' : '↓') : ''; ?></a></th>
-                                            <th>Hora Ret.</th><th>Hora Dev.</th>
+                                            <th>Hora Ret.</th><th>Data Devolução</th><th>Hora Dev.</th>
                                             <th><a href="<?php echo urlOrdenacao('condutor', $sort_col, $sort_dir, 'emprestimos'); ?>" class="text-white text-decoration-none">Condutor <?php echo $sort_col == 'condutor' ? ($sort_dir == 'asc' ? '↑' : '↓') : ''; ?></a></th>
                                             <th><a href="<?php echo urlOrdenacao('placa', $sort_col, $sort_dir, 'emprestimos'); ?>" class="text-white text-decoration-none">Placa <?php echo $sort_col == 'placa' ? ($sort_dir == 'asc' ? '↑' : '↓') : ''; ?></a></th>
                                             <th>Setor</th><th>Tipo</th><th>Rota</th><th>KM Ret.</th><th>KM Ent.</th><th>Total</th><th>Fotos</th>
@@ -2440,7 +2442,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                                         <?php $km_emp_total = ((int)$emp['km_entrega'] > (int)$emp['km_retirada']) ? ((int)$emp['km_entrega'] - (int)$emp['km_retirada']) : 0; ?>
                                         <tr data-bs-toggle="tooltip" data-bs-placement="top" title="<?php echo getTooltipAuditoria($emp); ?>">
                                             <?php $hora_ret_emp = isset($emp['hora_retirada']) ? $emp['hora_retirada'] : (isset($emp['hora']) ? $emp['hora'] : ''); $hora_ent_emp = isset($emp['hora_entrega']) ? $emp['hora_entrega'] : ''; ?>
-                                            <td><?php echo date('d/m/Y', strtotime($emp['data'])); ?></td><td><?php echo $hora_ret_emp !== '' ? htmlspecialchars($hora_ret_emp) : '-'; ?></td><td><?php echo $hora_ent_emp !== '' ? htmlspecialchars($hora_ent_emp) : '-'; ?></td><td><?php echo htmlspecialchars($emp['condutor']); ?></td><td><span class="badge bg-secondary"><?php echo htmlspecialchars($emp['placa']); ?></span></td>
+                                            <td><?php echo date('d/m/Y', strtotime($emp['data'])); ?></td><td><?php echo $hora_ret_emp !== '' ? htmlspecialchars($hora_ret_emp) : '-'; ?></td><td><?php echo !empty($emp['data_devolucao']) ? date('d/m/Y', strtotime($emp['data_devolucao'])) : '-'; ?></td><td><?php echo $hora_ent_emp !== '' ? htmlspecialchars($hora_ent_emp) : '-'; ?></td><td><?php echo htmlspecialchars($emp['condutor']); ?></td><td><span class="badge bg-secondary"><?php echo htmlspecialchars($emp['placa']); ?></span></td>
                                             <td><?php echo isset($emp['setor']) ? htmlspecialchars($emp['setor']) : '-'; ?></td><td><?php echo isset($emp['tipo_setor']) ? htmlspecialchars($emp['tipo_setor']) : '-'; ?></td><td><?php echo !empty($emp['rota']) ? htmlspecialchars($emp['rota']) : '-'; ?></td><td><?php echo isset($emp['km_retirada']) ? $emp['km_retirada'] : '-'; ?></td><td><?php echo !empty($emp['km_entrega']) ? $emp['km_entrega'] : '-'; ?></td><td><span class="badge bg-info text-dark"><?php echo $km_emp_total; ?> km</span></td>
                                             <td>
                                                 <?php $fotos_ret = isset($emp['fotos_retirada']) && is_array($emp['fotos_retirada']) ? $emp['fotos_retirada'] : (!empty($emp['foto_retirada']) ? array($emp['foto_retirada']) : array()); ?>
@@ -2752,6 +2754,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         selectPlaca.addEventListener('change', atualizarKmInicial);
         var tabRotas = document.querySelector('a[href="?tab=utilizacao"]'); if(tabRotas) { tabRotas.addEventListener('shown.bs.tab', atualizarKmInicial); }
+    }
+
+    var dataEmprestimo = document.getElementById('data_emprestimo');
+    var dataDevolucaoEmprestimo = document.getElementById('data_devolucao_emprestimo');
+    if (dataEmprestimo && dataDevolucaoEmprestimo) {
+        dataEmprestimo.addEventListener('change', function () {
+            dataDevolucaoEmprestimo.value = dataEmprestimo.value;
+        });
     }
 
     var tipoSetorEmprestimo = document.getElementById('tipo_setor_emprestimo');
