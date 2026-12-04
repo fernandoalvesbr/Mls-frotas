@@ -1174,9 +1174,42 @@ foreach ($abastecimentos_filtrados as $abs) {
         .bg-success-dark { background-color: #157347; }
         .bg-warning-dark { background-color: #ffca2c; color: #000; }
         
-        .table-responsive { max-height: 500px; overflow-y: auto; }
-        .table-responsive thead th { position: sticky; top: -1px; z-index: 10; }
-        
+        /* As tabelas acompanham a altura dos registros; rolagem apenas horizontal. */
+        .table-responsive { overflow-x: auto; }
+
+        /* A tabela ocupa, no mínimo, a tela disponível e acompanha formulários maiores. */
+        @media screen and (min-width: 1200px) {
+            .matched-list {
+                position: relative;
+                min-height: max(0px, calc(100dvh - var(--panel-top, 236px)));
+            }
+            .matched-list > .card {
+                position: absolute;
+                top: 0;
+                bottom: 20px;
+                left: calc(var(--bs-gutter-x, 1.5rem) * .5);
+                right: calc(var(--bs-gutter-x, 1.5rem) * .5);
+                margin-bottom: 0;
+                min-height: 0;
+            }
+            .matched-list > .card > .card-header { flex-shrink: 0; }
+            .matched-list > .card > .card-body {
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            .matched-list .table-responsive {
+                flex: 1 1 0;
+                min-height: 0;
+                overflow: auto;
+            }
+            .matched-list .table-responsive thead th {
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            }
+        }
+
         .user-badge { font-size: 0.95rem; font-weight: 500; color: #555; }
         body.dark-mode .user-badge { color: #f8f9fa !important; }
         
@@ -1784,7 +1817,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
         <div class="tab-pane active fade show">
             <div class="row">
                 <?php if($isAdmin): ?>
-                <div class="col-md-3">
+                <div class="col-12 col-xl-3">
                     <div class="card <?php echo $utilizacao_edit ? 'border-primary' : ''; ?>">
                         <div class="card-header <?php echo $utilizacao_edit ? 'bg-primary text-white' : 'bg-light'; ?>"><b><?php echo $utilizacao_edit ? 'Editar Rota' : 'Nova Rota'; ?></b></div>
                         <div class="card-body">
@@ -1804,7 +1837,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                 </div>
                 <?php endif; ?>
                 
-                <div class="<?php echo $isAdmin ? 'col-md-9' : 'col-md-12'; ?>">
+                <div class="<?php echo $isAdmin ? 'col-12 col-xl-9 list-panel matched-list' : 'col-12 list-panel'; ?>">
                     <div class="card">
                         <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <b>Histórico de Rotas</b>
@@ -1845,7 +1878,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
         <div class="tab-pane active fade show">
             <div class="row">
                 <?php if($isAdmin): ?>
-                <div class="col-md-3">
+                <div class="col-12 col-xl-3">
                     <div class="card <?php echo $abastecimento_edit ? 'border-primary' : ''; ?>">
                         <div class="card-header <?php echo $abastecimento_edit ? 'bg-primary text-white' : 'bg-light'; ?>"><b><?php echo $abastecimento_edit ? 'Editar Abast.' : 'Novo Abastecimento'; ?></b></div>
                         <div class="card-body">
@@ -1866,7 +1899,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                 </div>
                 <?php endif; ?>
 
-                <div class="<?php echo $isAdmin ? 'col-md-9' : 'col-md-12'; ?>">
+                <div class="<?php echo $isAdmin ? 'col-12 col-xl-9 list-panel matched-list' : 'col-12 list-panel'; ?>">
                     <div class="card">
                         <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <b>Histórico de Abastecimentos</b>
@@ -1922,7 +1955,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
         <div class="tab-pane active fade show">
             <div class="row">
                 <?php if($isAdmin): ?>
-                <div class="col-md-3">
+                <div class="col-12 col-xl-3">
                     <div class="card <?php echo $lavagem_edit ? 'border-info' : ''; ?>">
                         <div class="card-header <?php echo $lavagem_edit ? 'bg-info text-dark' : 'bg-light'; ?>"><b><?php echo $lavagem_edit ? 'Editar Lavagem' : 'Nova Lavagem'; ?></b></div>
                         <div class="card-body">
@@ -1942,7 +1975,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                 </div>
                 <?php endif; ?>
 
-                <div class="<?php echo $isAdmin ? 'col-md-9' : 'col-md-12'; ?>">
+                <div class="<?php echo $isAdmin ? 'col-12 col-xl-9 list-panel matched-list' : 'col-12 list-panel'; ?>">
                     <div class="card">
                         <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <b>Histórico de Lavagens</b>
@@ -1994,7 +2027,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
         <div class="tab-pane active fade show">
             <div class="row">
                 <?php if($isAdmin): ?>
-                <div class="col-md-4">
+                <div class="col-12 col-xl-3">
                     <div class="card <?php echo $veiculo_edit ? 'border-primary' : ''; ?>">
                         <div class="card-header <?php echo $veiculo_edit ? 'bg-primary text-white' : 'bg-light'; ?>"><b><?php echo $veiculo_edit ? 'Editar Veículo' : 'Registar Veículo'; ?></b></div>
                         <div class="card-body">
@@ -2088,7 +2121,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                 </div>
                 <?php endif; ?>
 
-                <div class="<?php echo $isAdmin ? 'col-md-8' : 'col-md-12'; ?>">
+                <div class="<?php echo $isAdmin ? 'col-12 col-xl-9 list-panel matched-list' : 'col-12 list-panel'; ?>">
                     <div class="card">
                         <div class="card-header bg-light"><b>Frota Registada</b></div>
                         <div class="card-body p-3">
@@ -2172,7 +2205,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
         <div class="tab-pane active fade show">
             <div class="row">
                 <?php if($isAdmin): ?>
-                <div class="col-md-4">
+                <div class="col-12 col-xl-3">
                     <div class="card <?php echo $tecnico_edit ? 'border-primary' : ''; ?>">
                         <div class="card-header <?php echo $tecnico_edit ? 'bg-primary text-white' : 'bg-light'; ?>"><b><?php echo $tecnico_edit ? 'Editar Técnico' : 'Registar Técnico'; ?></b></div>
                         <div class="card-body">
@@ -2202,7 +2235,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                 </div>
                 <?php endif; ?>
                 
-                <div class="<?php echo $isAdmin ? 'col-md-8' : 'col-md-12'; ?>">
+                <div class="<?php echo $isAdmin ? 'col-12 col-xl-9 list-panel matched-list' : 'col-12 list-panel'; ?>">
                     <div class="card">
                         <div class="card-header bg-light"><b>Técnicos Registados</b></div>
                         <div class="card-body p-3">
@@ -2272,7 +2305,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
         <?php if ($isAdmin && $tab_ativa === 'cartoes'): ?>
         <div class="tab-pane active fade show">
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-12 col-xl-3">
                     <div class="card <?php echo $cartao_edit ? 'border-primary' : ''; ?>">
                         <div class="card-header <?php echo $cartao_edit ? 'bg-primary text-white' : 'bg-light'; ?>"><b><?php echo $cartao_edit ? 'Editar Cartão' : 'Novo Cartão'; ?></b></div>
                         <div class="card-body">
@@ -2312,7 +2345,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                         </div>
                     </div>
                 </div>
-                <div class="col-md-8">
+                <div class="col-12 col-xl-9 list-panel matched-list">
                     <div class="card">
                         <div class="card-header bg-light"><b>Meios de Pagamento Disponíveis</b></div>
                         <div class="card-body p-3">
@@ -2365,7 +2398,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
         <div class="tab-pane active fade show">
             <div class="row">
                 <?php if($isAdmin): ?>
-                <div class="col-md-3">
+                <div class="col-12 col-xl-3">
                     <div class="card <?php echo $emprestimo_edit ? 'border-primary' : ''; ?>">
                         <div class="card-header <?php echo $emprestimo_edit ? 'bg-primary text-white' : 'bg-light'; ?>"><b><?php echo $emprestimo_edit ? 'Editar Empréstimo' : 'Novo Empréstimo'; ?></b></div>
                         <div class="card-body">
@@ -2421,7 +2454,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                 </div>
                 <?php endif; ?>
 
-                <div class="<?php echo $isAdmin ? 'col-md-9' : 'col-md-12'; ?>">
+                <div class="<?php echo $isAdmin ? 'col-12 col-xl-9 list-panel matched-list' : 'col-12 list-panel'; ?>">
                     <div class="card">
                         <div class="card-header bg-light"><b>Histórico de Empréstimos de Carro</b></div>
                         <div class="card-body p-3">
@@ -2468,7 +2501,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
         <div class="tab-pane active fade show">
             <div class="row">
                 <?php if($isAdmin): ?>
-                <div class="col-md-4">
+                <div class="col-12 col-xl-3">
                     <div class="card <?php echo $ocorrencia_edit ? 'border-primary' : ''; ?>">
                         <div class="card-header <?php echo $ocorrencia_edit ? 'bg-primary text-white' : 'bg-light'; ?>"><b><?php echo $ocorrencia_edit ? 'Editar Ocorrência' : 'Nova Ocorrência'; ?></b></div>
                         <div class="card-body">
@@ -2503,7 +2536,7 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
                 </div>
                 <?php endif; ?>
 
-                <div class="<?php echo $isAdmin ? 'col-md-8' : 'col-md-12'; ?>">
+                <div class="<?php echo $isAdmin ? 'col-12 col-xl-9 list-panel matched-list' : 'col-12 list-panel'; ?>">
                     <div class="card">
                         <div class="card-header bg-light"><b>Histórico de Ocorrências</b></div>
                         <div class="card-body p-3">
@@ -2546,12 +2579,12 @@ usort($lancamentos_abastecimento_lavagem, function ($a, $b) use ($funcaoOrdenaca
         <?php if ($isAdmin && $tab_ativa === 'usuarios'): ?>
         <div class="tab-pane active fade show">
             <div class="row">
-                <div class="col-md-4">
+                <div class="col-12 col-xl-3">
                     <div class="card border-danger"><div class="card-header bg-danger text-white"><b>Novo Utilizador</b></div>
                         <div class="card-body"><form method="POST"><input type="hidden" name="acao" value="salvar_usuario"><div class="mb-2"><label>Nome de Utilizador</label><input type="text" name="username" class="form-control" placeholder="Sem espaços" required></div><div class="mb-2"><label>Senha de Acesso</label><input type="password" name="password" class="form-control" required></div><div class="mb-3"><label>Nível de Acesso</label><select name="role" class="form-select"><option value="leitura">Leitura (Pode apenas ver)</option><option value="admin">Administrador (Acesso Total)</option></select></div><button type="submit" class="btn btn-danger w-100">Criar Utilizador</button></form></div>
                     </div>
                 </div>
-                <div class="col-md-8">
+                <div class="col-12 col-xl-9 list-panel matched-list">
                     <div class="card"><div class="card-header bg-light"><b>Utilizadores do Sistema</b></div>
                         <div class="card-body p-3"><div class="table-responsive"><table class="table table-striped table-hover align-middle mb-0"><thead class="table-dark"><tr><th>Utilizador</th><th>Permissão</th><th>Ação</th></tr></thead><tbody><?php foreach($usuarios as $u): ?><tr><td class="fw-bold"><?php echo htmlspecialchars($u['username']); ?></td><td><?php if($u['role'] == 'admin'): ?><span class="badge bg-danger">Admin</span><?php else: ?><span class="badge bg-secondary">Leitura</span><?php endif; ?></td><td><?php if($_SESSION['username'] === 'admin'): ?><button type="button" class="btn btn-outline-primary btn-sm me-1 btn-reset-password" data-user-id="<?php echo htmlspecialchars($u['id']); ?>" data-username="<?php echo htmlspecialchars($u['username']); ?>"><i class="bi bi-key"></i> Senha</button><?php endif; ?><?php if($u['id'] !== $_SESSION['user_id'] && $u['username'] !== 'admin'): ?><button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmDelete('?excluir=<?php echo $u['id']; ?>&tipo=usuario')">Excluir</button><?php elseif($u['username'] === 'admin'): ?><span class="text-muted small text-danger"><i class="bi bi-shield-lock-fill"></i> Protegido</span><?php else: ?><span class="text-muted small">Você</span><?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div></div>
                     </div>
@@ -2735,6 +2768,20 @@ window.addEventListener('afterprint', function() {
 function confirmDelete(url) { document.getElementById('confirmDeleteBtn').href = url; new bootstrap.Modal(document.getElementById('deleteModal')).show(); }
 
 document.addEventListener('DOMContentLoaded', function() {
+    function atualizarEspacoDasTabelas() {
+        document.querySelectorAll('.matched-list').forEach(function(panel) {
+            // Posição no documento: a rolagem da página não altera a altura.
+            var top = panel.getBoundingClientRect().top + window.scrollY;
+            panel.style.setProperty('--panel-top', top + 'px');
+        });
+    }
+    atualizarEspacoDasTabelas();
+    window.addEventListener('load', atualizarEspacoDasTabelas);
+    window.addEventListener('resize', atualizarEspacoDasTabelas);
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(atualizarEspacoDasTabelas);
+    }
+
     // ATIVAÇÃO DOS TOOLTIPS DO BOOTSTRAP PARA A AUDITORIA (QUEM CRIOU/EDITOU)
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
